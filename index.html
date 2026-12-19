@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C1B2E">
+<title>Probefahrt buchen – Autohaus Okertal</title>
+<style>
+  :root{
+    --navy:#0C1B2E; --bronze:#C48654; --bronze-soft:#d9a577;
+    --text:#EDE6DD; --muted:#A9B3C0; --line:rgba(237,230,221,.16);
+    --serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; min-height:100vh; color:var(--text); font-family:var(--sans); line-height:1.5;
+    background:linear-gradient(180deg,#0C1B2E 0%,#0C1B2E 38%,#3a3340 70%,#8a6249 92%,#C48654 100%) fixed;
+    background-color:var(--navy);
+  }
+  .wrap{max-width:560px; margin:0 auto; padding:0 22px; padding-left:max(22px,env(safe-area-inset-left)); padding-right:max(22px,env(safe-area-inset-right))}
+  header{padding:56px 0 40px}
+  .brand{font-size:.78rem; letter-spacing:.32em; text-transform:uppercase; font-weight:700}
+  .brand::after{content:""; display:block; width:44px; height:2px; background:var(--bronze); margin-top:12px}
+  h1{font-family:var(--serif); font-weight:400; font-size:2rem; line-height:1.2; margin:36px 0 14px}
+  .claim{font-family:var(--serif); font-style:italic; color:var(--bronze-soft); font-size:1.15rem; margin:0}
+  section{margin:0 0 44px}
+  h2{font-family:var(--serif); font-weight:400; font-size:1.35rem; margin:0 0 6px}
+  .step{font-size:.72rem; letter-spacing:.2em; text-transform:uppercase; color:var(--bronze-soft); font-weight:700; margin:0 0 6px}
+  .hint{color:var(--muted); font-size:.9rem; margin:0 0 18px}
+
+  /* Auswahl-Karten */
+  .choices{display:grid; gap:12px}
+  .choice input,.slot input,.day input{position:absolute; opacity:0; pointer-events:none}
+  .choice span{display:block; padding:16px 18px; border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.04); cursor:pointer}
+  .choice b{display:block; font-family:var(--serif); font-weight:400; font-size:1.1rem}
+  .choice small{color:var(--muted)}
+  input:checked + span, input:checked + .pill{border-color:var(--bronze); background:rgba(196,134,84,.18)}
+  input:focus-visible + span, input:focus-visible + .pill{outline:2px solid var(--bronze-soft); outline-offset:2px}
+
+  /* Tage + Zeiten */
+  .days{display:flex; gap:10px; overflow-x:auto; padding:2px 2px 12px; margin:0 -2px; scroll-snap-type:x proximity}
+  .day{flex:0 0 auto; scroll-snap-align:start}
+  .day .pill{display:flex; flex-direction:column; align-items:center; width:66px; padding:10px 0; border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.04); cursor:pointer}
+  .day .wd{font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted)}
+  .day .dn{font-family:var(--serif); font-size:1.5rem; line-height:1.2}
+  .day .mo{font-size:.72rem; color:var(--muted)}
+  .slots{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:6px}
+  .slot .pill{display:block; text-align:center; padding:12px 0; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.04); cursor:pointer; font-variant-numeric:tabular-nums}
+
+  /* Formular */
+  label.f{display:block; margin:0 0 18px}
+  label.f > span{display:block; font-size:.82rem; color:var(--muted); margin-bottom:6px}
+  input[type=text],textarea{
+    width:100%; font:inherit; font-size:1rem; color:var(--text); background:rgba(12,27,46,.55);
+    border:1px solid var(--line); border-radius:12px; padding:13px 14px;
+  }
+  textarea{min-height:96px; resize:vertical}
+  input[type=text]:focus,textarea:focus{outline:2px solid var(--bronze-soft); outline-offset:1px; border-color:var(--bronze)}
+  button{
+    width:100%; font:inherit; font-weight:700; letter-spacing:.04em; padding:16px; border:0; border-radius:14px;
+    background:var(--bronze); color:#0C1B2E; cursor:pointer; margin-top:6px
+  }
+  button:hover{background:var(--bronze-soft)}
+  button.ghost{background:transparent; color:var(--text); border:1px solid var(--line)}
+  .err{color:#ffc7a8; font-size:.9rem; min-height:1.4em; margin:0 0 8px}
+
+  /* Bestätigung */
+  #done{display:none; padding:56px 0 20px}
+  #done h2{font-size:1.8rem; margin:14px 0 10px}
+  dl{margin:26px 0; border-top:1px solid var(--line)}
+  dl div{display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--line)}
+  dt{color:var(--muted)} dd{margin:0; text-align:right}
+  .note{color:var(--muted); font-size:.9rem}
+
+  footer{padding:24px 0 max(36px,env(safe-area-inset-bottom)); font-size:.8rem; color:rgba(237,230,221,.8); border-top:1px solid var(--line)}
+  @media (min-width:520px){ h1{font-size:2.4rem} }
+  @media (prefers-reduced-motion:no-preference){ .pill,span{transition:background .15s,border-color .15s} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">Autohaus Okertal</div>
+    <h1>Ihre Probefahrt im EQS SUV 450 4MATIC</h1>
+    <p class="claim">Erfolg zeigen, ohne laut zu sein.</p>
+  </header>
+
+  <main>
+    <form id="form" novalidate>
+      <section>
+        <p class="step">1 · Anlass</p>
+        <h2>Was möchten Sie?</h2>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="art" value="Probefahrt" checked><span><b>Probefahrt</b><small>Der EQS SUV im Alltag, ca. 45 Minuten</small></span></label>
+          <label class="choice"><input type="radio" name="art" value="Beratungsgespräch (Leasing/Finanzierung)"><span><b>Beratungsgespräch</b><small>Leasing und Finanzierung</small></span></label>
+        </div>
+      </section>
+
+      <section>
+        <p class="step">2 · Termin</p>
+        <h2>Tag und Uhrzeit</h2>
+        <p class="hint">Montag bis Samstag, 9 bis 17 Uhr.</p>
+        <div class="days" id="days" role="radiogroup" aria-label="Tag"></div>
+        <div class="slots" id="slots" role="radiogroup" aria-label="Uhrzeit"></div>
+        <p class="err" id="err-time" role="alert"></p>
+      </section>
+
+      <section>
+        <p class="step">3 · Ihre Angaben</p>
+        <h2>Wie erreichen wir Sie?</h2>
+        <p class="hint">&nbsp;</p>
+        <label class="f"><span>Name</span><input type="text" id="name" autocomplete="name" required></label>
+        <label class="f"><span>Firma</span><input type="text" id="firma" autocomplete="organization"></label>
+        <label class="f"><span>E-Mail oder Telefon</span><input type="text" id="kontakt" autocomplete="email" required></label>
+        <label class="f"><span>Notiz (optional)</span><textarea id="notiz"></textarea></label>
+        <p class="err" id="err-form" role="alert"></p>
+        <button type="submit">Termin anfragen</button>
+      </section>
+    </form>
+
+    <div id="done" tabindex="-1" aria-live="polite">
+      <p class="step">Bestätigung</p>
+      <h2>Vielen Dank, <span id="d-name"></span>.</h2>
+      <p>Ihr Termin ist vorgemerkt.</p>
+      <dl>
+        <div><dt>Anlass</dt><dd id="d-art"></dd></div>
+        <div><dt>Datum</dt><dd id="d-datum"></dd></div>
+        <div><dt>Uhrzeit</dt><dd id="d-zeit"></dd></div>
+        <div><dt>Kontakt</dt><dd id="d-kontakt"></dd></div>
+      </dl>
+      <p class="note">Dies ist ein Modell: Es wurde nichts gespeichert oder verschickt.</p>
+      <button type="button" class="ghost" id="again">Neuen Termin wählen</button>
+    </div>
+  </main>
+
+  <footer>Fiktives Autohaus – Seminarprojekt Ostfalia, WiSe 2026/27. Es werden keine Daten übertragen.</footer>
+</div>
+
+<script>
+(function(){
+  var WD=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+  var WDK=["So","Mo","Di","Mi","Do","Fr","Sa"];
+  var MO=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+  var MOL=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+  var $=function(id){return document.getElementById(id)};
+  var daysEl=$("days"), slotsEl=$("slots");
+  var selDate=null, selHour=null;
+
+  // Nächste 14 Kalendertage ab morgen, ohne Sonntage
+  var days=[], d=new Date(); d.setHours(12,0,0,0);
+  for(var i=1;i<=14;i++){ var x=new Date(d); x.setDate(d.getDate()+i); if(x.getDay()!==0) days.push(x); }
+
+  days.forEach(function(x,i){
+    var l=document.createElement("label"); l.className="day";
+    l.innerHTML='<input type="radio" name="tag" value="'+i+'"><span class="pill"><span class="wd">'+WDK[x.getDay()]+'</span><span class="dn">'+x.getDate()+'</span><span class="mo">'+MO[x.getMonth()]+'</span></span>';
+    daysEl.appendChild(l);
+  });
+  for(var h=9;h<=17;h++){
+    var l=document.createElement("label"); l.className="slot";
+    l.innerHTML='<input type="radio" name="zeit" value="'+h+'"><span class="pill">'+h+':00 Uhr</span>';
+    slotsEl.appendChild(l);
+  }
+  daysEl.addEventListener("change",function(e){ selDate=days[+e.target.value]; $("err-time").textContent=""; });
+  slotsEl.addEventListener("change",function(e){ selHour=+e.target.value; $("err-time").textContent=""; });
+
+  $("form").addEventListener("submit",function(e){
+    e.preventDefault();
+    var name=$("name").value.trim(), kontakt=$("kontakt").value.trim();
+    if(!selDate||selHour===null){ $("err-time").textContent="Bitte wählen Sie Tag und Uhrzeit."; $("err-time").scrollIntoView({block:"center"}); return; }
+    if(!name||!kontakt){ $("err-form").textContent="Bitte geben Sie Ihren Namen und eine E-Mail-Adresse oder Telefonnummer an."; return; }
+    $("err-form").textContent="";
+    var art=document.querySelector('input[name="art"]:checked').value;
+    $("d-name").textContent=name;
+    $("d-art").textContent=art;
+    $("d-datum").textContent=WD[selDate.getDay()]+", "+selDate.getDate()+". "+MOL[selDate.getMonth()]+" "+selDate.getFullYear();
+    $("d-zeit").textContent=selHour+":00 Uhr";
+    $("d-kontakt").textContent=kontakt;
+    $("form").style.display="none"; $("done").style.display="block";
+    window.scrollTo(0,0); $("done").focus();
+  });
+  $("again").addEventListener("click",function(){
+    $("form").reset(); selDate=null; selHour=null;
+    $("done").style.display="none"; $("form").style.display="block"; window.scrollTo(0,0);
+  });
+})();
+</script>
+</body>
+</html>
